@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strata: why is this code the way it is?</title>
+<script>
+(function(){var d=document.documentElement,s=false,r=false;
+try{s=!!sessionStorage.getItem("strata-intro")}catch(e){}
+try{r=matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+if(!s&&!r)d.className+=" intro-run intro-hold";
+if(!r)d.className+=" fx";
+setTimeout(function(){d.className=d.className.replace(" intro-run","").replace(" intro-hold","")},8000);})();
+</script>
+<style>
+:root{--bg:#0e0f11;--bg2:#111316;--panel:#191b1f;--panel2:#1f2226;--line:#2c3036;--text:#e8e6e1;--mute:#8b8f97;--dim:#62666d;--accent:#d8a657;--accent-dim:#d8a65726;--err:#e07a6a;
+--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;--serif:"Iowan Old Style","Palatino Linotype",Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+html{color-scheme:dark;scroll-behavior:smooth}
+html.intro-run,html.intro-run body{overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1168px;margin:0 auto;padding:0 24px;width:100%}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section[id]{scroll-margin-top:56px}
+
+/* ---------- INTRO ---------- */
+#intro{display:none;position:fixed;inset:0;z-index:100;background:var(--bg);align-items:center;justify-content:center;overflow:hidden;transition:transform 1s cubic-bezier(.7,0,.2,1)}
+html.intro-run #intro{display:flex}
+#intro.out{transform:translateY(-100%)}
+.ib{position:absolute;left:0;right:0;height:20.5%;background:var(--c);animation:lay .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*.14s)}
+@keyframes lay{from{transform:translateX(var(--f))}}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse 50% 60% at 50% 50%,rgba(14,15,17,.92) 25%,rgba(14,15,17,.15) 100%)}
+.stg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;transition:opacity .5s,transform .5s}
+.s1{width:min(300px,70vw)}
+.s2{width:min(760px,92vw);opacity:0;pointer-events:none}
+#intro.p2 .s1{opacity:0;transform:translate(-50%,-50%) scale(.85)}
+#intro.p2 .s2{opacity:1}
+.fos{width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 12px rgba(232,194,122,.4))}
+.fos .sp{fill:none;stroke:#f3e3c3;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.fos .rb{fill:none;stroke:#e8c27a;stroke-width:15;stroke-dasharray:1.6 5.4;opacity:0}
+.s1 .fos{animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.s1 .sp{animation:draw 1.7s .5s cubic-bezier(.5,0,.3,1) forwards}
+.s1 .rb{animation:fade .7s 1.9s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fade{to{opacity:.55}}
+.iname{font:400 38px/1 var(--serif);margin:10px 0 8px;opacity:0;animation:up .6s 1.7s forwards}
+.icnt{font:13px var(--mono);color:#c9b48a;opacity:0;animation:up .6s 1.9s forwards}
+@keyframes up{from{transform:translateY(10px)}to{opacity:1;transform:none}}
+.fh{font:400 24px/1.2 var(--serif);margin:0 0 4px;opacity:0}
+.fsub{font:13px var(--mono);color:#c9b48a;margin:0 0 22px;opacity:0}
+#intro.p2 .fh{animation:up .5s .1s forwards}
+#intro.p2 .fsub{animation:up .5s .2s forwards}
+.frow{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.fo{width:150px;opacity:0}
+#intro.p2 .fo{animation:up .5s calc(.3s + var(--i)*.28s) forwards}
+.tile{aspect-ratio:1;border-radius:16px;border:1px solid #4a3a28;padding:16px;display:grid;place-items:center;
+  background:repeating-linear-gradient(180deg,#2b2118 0 22px,#33271c 22px 44px,#3b2d20 44px 66px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 30px -12px rgba(0,0,0,.8)}
+.fsl .sp{stroke-width:2.6}
+#intro.p2 .fsl .sp{animation:draw .8s calc(.4s + var(--i)*.28s) cubic-bezier(.5,0,.3,1) forwards}
+.fo small{display:block;margin-top:8px;font:12px var(--mono);color:#c9b48a}
+#skip{position:absolute;top:18px;right:20px;z-index:2;background:rgba(14,15,17,.6);border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:6px 12px;font:13px var(--sans);cursor:pointer}
+#skip:hover{color:var(--text)}
+
+/* ---------- BACKGROUND ---------- */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(70% 40% at 50% 0,rgba(216,166,87,.15),transparent 72%)}
+.bg::after{content:"";position:absolute;inset:0;background-image:radial-gradient(#2c3036 1px,transparent 1.2px);background-size:22px 22px;-webkit-mask-image:radial-gradient(ellipse 90% 80% at 50% 0,#000 15%,transparent 80%);mask-image:radial-gradient(ellipse 90% 80% at 50% 0,#000 15%,transparent 80%)}
+.drift{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.drift span{position:absolute;left:0;top:0;font:12px var(--mono);color:var(--accent);opacity:.13;white-space:nowrap;will-change:transform}
+main,footer{position:relative;z-index:1}
+
+/* ---------- HEADER ---------- */
+header{position:sticky;top:0;z-index:20;height:56px;border-bottom:1px solid var(--line);background:rgba(14,15,17,.72);backdrop-filter:blur(10px)}
+header .wrap{display:flex;align-items:center;gap:28px;height:55px}
+#sp{position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:var(--accent);transform:scaleX(0);transform-origin:left}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--text);text-decoration:none}
+.logo rect{transition:transform .25s}
+.logo:hover rect:nth-child(1){transform:translateX(3px)}.logo:hover rect:nth-child(3){transform:translateX(-3px)}
+nav{display:flex;gap:20px}
+nav a{color:var(--mute);text-decoration:none;font-size:14px;position:relative;padding:4px 0}
+nav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--accent);transform:scaleX(0);transition:transform .25s}
+nav a:hover{color:var(--text)}nav a.on{color:var(--text)}nav a.on::after{transform:scaleX(1)}
+.repo{margin-left:auto;font:12px var(--mono);color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:var(--panel);cursor:pointer;max-width:230px}
+.repo:hover{color:var(--text);border-color:#454b53}
+/* ---------- SECTIONS ---------- */
+.sec{padding:96px 0;border-top:1px solid var(--line)}.sec.alt{background:rgba(17,19,22,.88)}
+#ask{padding:64px 0}
+.sh{font:400 clamp(26px,3.6vw,36px)/1.15 var(--serif);letter-spacing:-.01em;margin:0 0 12px}
+.lede{color:var(--mute);max-width:62ch;margin:0 0 36px;font-size:16px}
+
+.hero{position:relative;padding:80px 0 96px;border-top:0;overflow:hidden}
+.hgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.hi{animation:rise .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*.12s)}
+html.intro-hold .hi{animation:none;opacity:0}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}
+.tag{color:var(--accent);font-size:14px;margin:0 0 14px}
+.tag::after{content:"";display:inline-block;width:8px;height:15px;margin-left:6px;vertical-align:-2px;background:var(--accent);animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+h1{font:400 clamp(32px,5.2vw,54px)/1.08 var(--serif);margin:0 0 16px;letter-spacing:-.02em}
+.u{position:relative;display:inline-block;z-index:0}
+.u::after{content:"";position:absolute;left:-2px;right:-2px;bottom:4px;height:12px;border-radius:4px;background:var(--accent);opacity:.32;z-index:-1;transform:scaleX(0);transform-origin:left;animation:ul .9s .6s cubic-bezier(.2,.8,.2,1) forwards}
+html.intro-hold .u::after{animation:none}
+@keyframes ul{to{transform:scaleX(1)}}
+.sub{color:var(--mute);margin:0 0 28px;max-width:52ch;font-size:17px}
+form{display:flex;gap:8px}
+input[type=text]{flex:1;min-width:0;height:50px;padding:0 16px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+input[type=text]::placeholder{color:var(--dim)}
+input[type=text]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+input.bad{border-color:var(--err);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+button.go{height:50px;padding:0 26px;border:0;border-radius:10px;background:var(--accent);color:#1a1409;font:600 15px var(--sans);cursor:pointer;transition:transform .12s}
+button.go:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}button.go:active:not(:disabled){transform:translateY(1px)}
+button.go:disabled{opacity:.6;cursor:not-allowed}
+.hint{min-height:20px;margin:8px 2px 4px;font-size:13px;color:var(--err)}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip{background:rgba(25,27,31,.6);border:1px solid var(--line);color:var(--mute);border-radius:10px;padding:10px 14px;font:13px/1.35 var(--sans);cursor:pointer;text-align:left;transition:transform .15s,border-color .15s,background .15s}
+.chip:hover:not(:disabled){color:var(--text);border-color:#454b53;background:var(--panel);transform:translateY(-2px)}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:18px 0 0;font:12px var(--mono);color:var(--dim)}
+.facts span::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:8px;vertical-align:1px}
+
+/* hero core sample */
+.corewrap{max-width:440px;margin:0 auto;will-change:transform}
+.core{position:relative;border-radius:20px;border:1px solid #3a2e22;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 30px 60px -20px rgba(0,0,0,.8)}
+.cb{display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:center;padding:17px 18px;background:var(--c);border-bottom:1px solid rgba(0,0,0,.28);transition:filter .45s,box-shadow .45s}
+.cb:last-of-type{border-bottom:0}
+.cb .yr{font:12px var(--mono);color:#c9b48a}
+.cb .sha{display:block;margin-bottom:2px}
+.cb .t{font-size:14px;line-height:1.35;color:#e8dcc4;overflow-wrap:anywhere}
+.cb.hot{filter:brightness(1.32);box-shadow:inset 3px 0 0 var(--accent)}
+.scan{position:absolute;left:0;right:0;top:0;height:2px;background:var(--accent);box-shadow:0 0 18px 4px rgba(216,166,87,.55);transition:top .65s cubic-bezier(.6,0,.3,1);pointer-events:none}
+.cap{font-size:12px;color:var(--dim);margin:10px 0 0;text-align:center}
+
+/* bands */
+.band{position:relative;z-index:1;overflow:hidden;border-top:1px solid var(--line);background:#14110d;padding:14px 0}
+.band .track{display:flex;gap:44px;width:max-content;white-space:nowrap;font:13px var(--mono);color:#a98a58;will-change:transform}
+.band .track span:nth-child(3n){color:var(--accent)}
+
+/* reveal */
+html.fx .rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+html.fx .rv.in{opacity:1;transform:none}
+html.fx .rv .card{opacity:0;transform:translateY(26px) scale(.97);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.9,.3,1.2),border-color .2s,background .2s;transition-delay:calc(var(--i)*110ms)}
+html.fx .rv.in .card{opacity:1;transform:none}
+html.fx .rv.in button.ex:hover:not(:disabled){transition-delay:0s}
+html.fx .rv [data-st]{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s ease;transition-delay:calc(var(--i)*80ms)}
+html.fx .rv.in [data-st]{opacity:1;transform:none}
+
+/* results */
+.res{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:start}
+.rail{position:sticky;top:76px;display:grid;gap:8px}
+.rh{font:600 14px var(--sans);color:var(--mute);margin:0 0 4px}
+.meta{color:var(--mute);font-size:13px;margin:0 0 10px;overflow-wrap:anywhere}
+.answer{max-width:calc(70ch + 56px);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px 28px;font:18px/1.7 var(--serif);white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 32px -14px rgba(0,0,0,.7)}
+.res .answer{animation:pop .5s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}}
+.answer.refuse{background:#1d1613;border-color:#52392d}
+.note{margin:10px 2px 0;font-size:13px;color:#d99a7e;max-width:70ch}
+.askmore{margin-top:14px;background:transparent;border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:8px 16px;font:13px var(--sans);cursor:pointer;transition:border-color .15s,color .15s}
+.askmore:hover{border-color:#454b53;color:var(--text)}
+#out:focus{outline:none}
+.cite{font:12px var(--mono);color:var(--accent);background:transparent;border:1px solid #6b5326;border-radius:5px;padding:0 6px;margin:0 1px;cursor:pointer;vertical-align:1px}
+button.cite:hover{background:var(--accent-dim);border-color:var(--accent)}
+.src{display:block;text-decoration:none;color:inherit;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--line);border-radius:10px;transition:border-color .15s,background .15s,transform .15s;box-shadow:inset 0 1px 0 rgba(255,255,255,.04);animation:slide .45s both}
+@keyframes slide{from{opacity:0;transform:translateX(18px)}}
+.src:hover{background:var(--panel2);border-left-color:var(--accent);transform:translateX(-3px)}
+.src.flash{animation:fl 1.4s}
+@keyframes fl{0%,50%{background:var(--accent-dim);border-left-color:var(--accent)}}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.n{font:12px var(--mono);color:var(--dim)}.sha{font:13px var(--mono);color:var(--accent)}
+.file{font:12px var(--mono);color:var(--mute);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 7px;overflow-wrap:anywhere}
+.score{margin-left:auto;font:12px var(--mono);color:var(--dim)}
+.subj{margin:6px 0 3px;font-weight:500;overflow-wrap:anywhere;font-size:14px}.by{font-size:12px;color:var(--mute)}
+.ghost{pointer-events:none;user-select:none}
+.ghost .answer{opacity:1}.ghost-note{color:var(--mute);margin:0 0 10px;font-size:13px}
+.ghost .src{animation:none}
+.ghost .rail{position:static}
+.load p{margin:0 0 16px;color:var(--mute);font-size:15px;min-height:24px}
+.lay{max-width:520px}
+.lay i{display:block;height:16px;border-radius:8px;margin-bottom:8px;background:var(--panel2);position:relative;overflow:hidden}
+.lay i::after{content:"";position:absolute;inset:0;transform:scaleX(0);transform-origin:left;background:var(--c);transition:transform .9s ease}
+.lay i.on::after{transform:scaleX(1)}
+.lay i:nth-child(1){--c:#c99a52;width:100%}.lay i:nth-child(2){--c:#a67a42;width:88%}.lay i:nth-child(3){--c:#7d5733;width:94%}.lay i:nth-child(4){--c:#533a25;width:80%}.lay i:nth-child(5){--c:#3d2c1d;width:90%}
+.err{padding:16px;border:1px solid #5a2f29;background:#1d1311;border-radius:10px;max-width:70ch}
+.err p{margin:0 0 12px;overflow-wrap:anywhere}
+.err button{background:transparent;border:1px solid #5a2f29;color:var(--text);border-radius:8px;padding:7px 14px;font:inherit;cursor:pointer}.err button:hover{background:#2a1a17}
+
+/* cards with cursor spotlight */
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{position:relative;overflow:hidden;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.card::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(240px circle at var(--cx,50%) var(--cy,0),rgba(216,166,87,.13),transparent 70%)}
+.card:hover::before{opacity:1}
+.card>*{position:relative;z-index:1}
+.card b{display:block;margin-bottom:6px}.card p{margin:0;color:var(--mute);font-size:14px}
+.k{font:12px var(--mono);color:var(--accent);display:block;margin-bottom:6px}
+button.ex{text-align:left;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:10px}
+button.ex:hover:not(:disabled){border-color:#6b5326;background:var(--panel2);transform:translateY(-4px) rotate(-.6deg)}
+.ex .qq{font:19px/1.3 var(--serif)}.ex .aa{color:var(--mute);font-size:14px;flex:1}.ex .ft{font:12px var(--mono);color:var(--accent)}
+.fine{color:var(--dim);font-size:13px;margin:20px 0 0}
+
+/* pipeline */
+.pipe{display:flex;align-items:center;margin:0 0 32px;padding:28px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.node{padding:12px 18px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:14px;white-space:nowrap;transition:all .5s}
+.node small{display:block;color:var(--mute);font-size:12px}
+html.fx .pipe .node{opacity:.35}
+html.fx .pipe .lit.node,html.fx .pipe .lit .node{opacity:1;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim),0 0 22px rgba(216,166,87,.25)}
+.ln{flex:1;min-width:20px;height:2px;background:var(--line);transition:background .4s}
+.ln.lit{background:repeating-linear-gradient(90deg,var(--accent) 0 6px,transparent 6px 14px);background-size:28px 2px;animation:flow 1s linear infinite}
+@keyframes flow{to{background-position:28px 0}}
+.legs{display:grid;gap:8px;position:relative;padding:0 12px}
+.legs::before,.legs::after{content:"";position:absolute;top:25%;bottom:25%;width:10px;border:1px solid var(--line)}
+.legs::before{left:0;border-right:0}.legs::after{right:0;border-left:0}
+
+/* merge demo */
+.mhead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ghostbtn{background:transparent;border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:7px 14px;font:13px var(--sans);cursor:pointer;margin-bottom:36px}
+.ghostbtn:hover{color:var(--text);border-color:#454b53}
+.mgrid{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:16px}
+.mcol{padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.mcol.fused{border-color:#52472f;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 3px var(--accent-dim)}
+.mcol h3{margin:0 0 12px;font:600 13px var(--sans);color:var(--mute)}
+.mcol.fused h3{color:var(--accent)}
+.mcol ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.mi{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:9px 11px;background:var(--bg);border:1px solid var(--line);border-radius:8px;font-size:13px}
+.mi .rk{font:12px var(--mono);color:var(--dim);min-width:16px}
+.mi .bd{font:11px var(--mono);color:var(--accent);border:1px solid #6b5326;border-radius:4px;padding:0 5px}
+.mi .sc{margin-left:auto;font:11px var(--mono);color:var(--dim)}
+html.fx .mgrid .mi{opacity:0;transform:translateY(10px);transition:opacity .45s ease,transform .45s ease;transition-delay:calc(var(--i)*110ms)}
+html.fx .mgrid.go .mi{opacity:1;transform:none}
+html.fx .mgrid .fused .mi{transform:translateY(-14px) scale(.96);transition-delay:calc(1s + var(--i)*160ms)}
+html.fx .mgrid.go .fused .mi{transform:none}
+
+/* compare */
+.cmp{display:grid;grid-template-columns:1fr 1.25fr;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.cmp>div{padding:15px 20px;border-bottom:1px solid var(--line)}
+.cmp>div:nth-last-child(-n+2){border-bottom:0}
+.cmp .ch{font:600 13px var(--sans);color:var(--mute);background:var(--panel2)}
+.cmp .ch.hot{color:var(--accent)}
+.cmp .cl{color:var(--dim);font-size:14px;text-decoration:line-through;text-decoration-color:#3a3e45}
+.cmp .cr{font-size:14px;border-left:1px solid var(--line);background:rgba(216,166,87,.04)}
+.cmp .cr::before{content:"→";color:var(--accent);margin-right:10px;font-family:var(--mono)}
+.cmp>.ch.hot{border-left:1px solid var(--line)}
+.who{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.who span{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--mute);background:var(--panel)}
+
+/* numbers */
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px}
+.big b{display:block;font:500 clamp(28px,3.4vw,40px)/1.1 var(--mono);margin-bottom:6px}.big span{color:var(--mute);font-size:14px}
+.nrow{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:16px}
+.ncard{padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05);display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
+.ncard h3{margin:0;font:600 13px var(--sans);color:var(--mute)}
+.ringbox{position:relative;width:132px;height:132px}
+.ringbox svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ringbox circle{fill:none;stroke-width:9}
+.ring-bg{stroke:#2c3036}
+.ring-fg{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:264;stroke-dashoffset:calc(264*(1 - var(--v)));transition:stroke-dashoffset 1.6s cubic-bezier(.2,.8,.2,1)}
+html.fx .rv:not(.in) .ring-fg{stroke-dashoffset:264}
+.ringbox b{position:absolute;inset:0;display:grid;place-items:center;font:500 26px var(--mono)}
+.ncard p{margin:0;color:var(--mute);font-size:13px}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;width:100%;max-width:300px}
+.dt{aspect-ratio:1;border-radius:50%;background:#2c3036}
+.dt.h{background:var(--accent)}
+html.fx .dots .dt{transform:scale(0);transition:transform .4s cubic-bezier(.2,.9,.3,1.4);transition-delay:calc(var(--i)*70ms)}
+html.fx .rv.in .dots .dt{transform:none}
+
+footer{border-top:1px solid var(--line);background:rgba(14,15,17,.9)}
+footer .wrap{padding-top:28px;padding-bottom:32px;display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;color:var(--dim);font-size:13px}
+footer a{color:var(--mute)}
+#totop{position:fixed;right:20px;bottom:20px;z-index:30;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--accent);display:grid;place-items:center;text-decoration:none;font:600 18px var(--mono);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .3s,transform .3s,border-color .2s}
+#totop.show{opacity:1;transform:none;pointer-events:auto}
+#totop:hover{border-color:var(--accent)}
+
+@media (max-width:1000px){nav{gap:14px}nav a{font-size:13px}}
+@media (max-width:900px){.hgrid,.res,.g3,.mgrid,.nrow{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}.rail{position:static}.sec{padding:72px 0}.corewrap{max-width:360px}.cmp{grid-template-columns:1fr 1.4fr}}
+@media (max-width:760px){nav{display:none}.pipe{flex-direction:column;align-items:stretch;padding:20px}.node{white-space:normal;text-align:center}
+.ln{flex:none;min-width:0;width:2px;height:18px;margin:0 auto}
+.ln.lit{background:repeating-linear-gradient(180deg,var(--accent) 0 6px,transparent 6px 14px);background-size:2px 28px;animation:flowv 1s linear infinite}
+@keyframes flowv{to{background-position:0 28px}}
+.legs{padding:0}.legs::before,.legs::after{display:none}}
+@media (max-width:560px){.hero{padding-top:44px}form{flex-direction:column}button.go{width:100%}.repo{display:none}.answer{padding:18px;font-size:17px}.fo{width:132px}.frow{gap:12px}.cmp>div{padding:12px 14px}}
+@media (max-width:420px){.chips{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.u::after{transform:none}}
+</style>
+</head>
+<body>
+
+<div id="intro" role="presentation">
+  <div class="ib" style="--i:0;--f:-100%;--c:#2a2018;top:0"></div>
+  <div class="ib" style="--i:1;--f:100%;--c:#33271c;top:20%"></div>
+  <div class="ib" style="--i:2;--f:-100%;--c:#3d2e20;top:40%"></div>
+  <div class="ib" style="--i:3;--f:100%;--c:#4a3724;top:60%"></div>
+  <div class="ib" style="--i:4;--f:-100%;--c:#33271c;top:80%"></div>
+  <div class="vig"></div>
+  <button type="button" id="skip">Skip intro</button>
+  <div class="stg s1">
+    <svg class="fos" viewBox="0 0 240 240" aria-hidden="true">
+      <path class="rb" pathLength="1" d="M120 120a6 6 0 0 1 12 0a18 18 0 0 1-36 0a30 30 0 0 1 60 0a42 42 0 0 1-84 0a54 54 0 0 1 108 0a66 66 0 0 1-132 0"/>
+      <path class="sp" pathLength="1" d="M120 120a6 6 0 0 1 12 0a18 18 0 0 1-36 0a30 30 0 0 1 60 0a42 42 0 0 1-84 0a54 54 0 0 1 108 0a66 66 0 0 1-132 0"/>
+    </svg>
+    <div class="iname">Strata</div>
+    <div class="icnt" id="icnt">0 commits uncovered</div>
+  </div>
+  <div class="stg s2" aria-hidden="true">
+    <p class="fh">Fossils found</p>
+    <p class="fsub">Every commit leaves something behind</p>
+    <div class="frow">
+      <div class="fo" style="--i:0"><div class="tile"><svg class="fos fsl" viewBox="0 0 120 80" style="--i:0"><path class="sp" pathLength="1" d="M10 40Q40 12 85 34L108 20L108 60L85 46Q40 68 10 40ZM16 40H90M32 40L27 27M32 40L27 53M46 39L41 24M46 41L41 56M60 38L56 24M60 42L56 56M74 37L71 26M74 43L71 54M24 38h.1"/></svg></div><small>a1b2c3d</small></div>
+      <div class="fo" style="--i:1"><div class="tile"><svg class="fos fsl" viewBox="0 0 120 80" style="--i:1"><path class="sp" pathLength="1" d="M60 6C84 6 92 26 88 50C84 68 70 74 60 74C50 74 36 68 32 50C28 26 36 6 60 6ZM60 6V74M36 22Q60 12 84 22M34 34H86M34 44H86M36 54H84M40 64H80"/></svg></div><small>5f576ad</small></div>
+      <div class="fo" style="--i:2"><div class="tile"><svg class="fos fsl" viewBox="0 0 120 80" style="--i:2"><path class="sp" pathLength="1" d="M60 40a3 3 0 0 1 6 0a9 9 0 0 1-18 0a15 15 0 0 1 30 0a21 21 0 0 1-42 0a27 27 0 0 1 54 0a33 33 0 0 1-66 0"/></svg></div><small>e5f6a7b</small></div>
+      <div class="fo" style="--i:3"><div class="tile"><svg class="fos fsl" viewBox="0 0 120 80" style="--i:3"><path class="sp" pathLength="1" d="M60 76V6M60 66L36 54M60 66L84 54M60 52L38 40M60 52L82 40M60 38L42 26M60 38L78 26M60 24L48 14M60 24L72 14"/></svg></div><small>c0ffee1</small></div>
+    </div>
+  </div>
+</div>
+
+<div class="bg" aria-hidden="true"></div>
+<div class="drift" id="drift" aria-hidden="true"></div>
+
+<header><div class="wrap">
+  <a class="logo" href="#top"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="4" width="18" height="3.5" rx="1.5" fill="#d8a657"/><rect x="2" y="9.5" width="18" height="3.5" rx="1.5" fill="#d8a657" opacity=".6"/><rect x="2" y="15" width="18" height="3.5" rx="1.5" fill="#d8a657" opacity=".3"/></svg>Strata</a>
+  <nav aria-label="Sections"><a href="#top">Ask</a><a href="#how">How it works</a><a href="#why">Why Strata</a><a href="#examples">Examples</a><a href="#numbers">Numbers</a><a href="#limits">Limits</a></nav>
+  <select id="repo" class="repo" aria-label="Repository"></select>
+</div><div id="sp"></div></header>
+
+<main>
+<section class="sec hero" id="top"><div class="wrap hgrid">
+  <div>
+    <p class="tag hi" style="--i:0">Code archaeology</p>
+    <h1 class="hi" style="--i:1"><span class="u">Why</span> is this code the way it is?</h1>
+    <p class="sub hi" style="--i:2">Someone wrote that weird line for a reason. Strata digs through the commit history and shows you the exact commits that explain it.</p>
+    <form id="f" class="hi" style="--i:3" autocomplete="off">
+      <input type="text" id="q" placeholder="Why was the retry behaviour changed?" aria-label="Your question" maxlength="500">
+      <button class="go" id="btn" type="submit">Dig</button>
+    </form>
+    <div class="hint" id="hint" role="alert"></div>
+    <div class="chips hi" style="--i:4">
+      <button type="button" class="chip" data-q="Why was retry behaviour changed?">Why was retry behaviour changed?</button>
+      <button type="button" class="chip" data-q="What changed in adapters.py?">What changed in adapters.py?</button>
+      <button type="button" class="chip" data-q="When was redirect self-reference fixed?">When was redirect self-reference fixed?</button>
+      <button type="button" class="chip" data-q="How was malformed Content-Type parsing corrected?">How was malformed Content-Type parsing corrected?</button>
+    </div>
+    <div class="facts hi" style="--i:5"><span>Cites exact commit SHAs</span><span>Says so when evidence is thin</span><span>Free to run</span></div>
+  </div>
+  <div class="hi" style="--i:3" aria-hidden="true">
+    <div class="corewrap" data-par>
+      <div class="core" id="core">
+        <div class="cb" style="--c:#4a3724"><span class="yr">2026</span><div><span class="sha">a1b2c3d</span><span class="t">Prevent Response self-reference in redirect history</span></div></div>
+        <div class="cb" style="--c:#3d2e20"><span class="yr">2024</span><div><span class="sha">c0ffee1</span><span class="t">Raise the default timeout for session retries</span></div></div>
+        <div class="cb" style="--c:#33271c"><span class="yr">2021</span><div><span class="sha">e5f6a7b</span><span class="t">Split resolve_redirects arguments across lines</span></div></div>
+        <div class="cb" style="--c:#2a2018"><span class="yr">2019</span><div><span class="sha">5f576ad</span><span class="t">Fix typos</span></div></div>
+        <div class="cb" style="--c:#221a12"><span class="yr">2017</span><div><span class="sha">9d8c7b6</span><span class="t">Add max_retries option to HTTPAdapter</span></div></div>
+        <div class="scan" id="scan"></div>
+      </div>
+      <p class="cap">Illustrative core sample. Each layer is a commit; the scan line is you digging.</p>
+    </div>
+  </div>
+</div></section>
+
+<div class="band" data-dir="1" aria-hidden="true"><div class="track"></div></div>
+
+<section class="sec alt" id="ask" style="border-top:0"><div class="wrap">
+  <h2 class="sh">What we dug up</h2>
+  <p class="lede">Answers land here, with the commits that back them up sitting right beside.</p>
+  <div id="out" aria-live="polite">
+    <div class="res ghost" aria-hidden="true">
+      <div>
+        <p class="ghost-note">Sample answer. Ask a question above to see real results.</p>
+        <div class="answer">Redirect history used to hold a reference back to the response that owned it, which created a cycle. The fix stored a copy instead <span class="cite">a1b2c3d4</span>, and a regression test was added to keep it from returning <span class="cite">e5f6a7b8</span>.</div>
+      </div>
+      <aside class="rail" aria-hidden="true">
+        <div class="rh">Sources (3)</div>
+        <div class="src"><div class="row"><span class="n">1</span><span class="sha">a1b2c3d4</span><span class="file">tests/test_requests.py</span></div><div class="subj">Prevent Response self-reference in redirect history</div><div class="by">nateprewitt · Apr 5, 2026</div></div>
+        <div class="src"><div class="row"><span class="n">2</span><span class="sha">e5f6a7b8</span><span class="file">requests/models.py</span></div><div class="subj">Copy history instead of linking it</div><div class="by">example-author · Mar 2026</div></div>
+        <div class="src"><div class="row"><span class="n">3</span><span class="sha">5f576ad2</span><span class="file">docs/user/advanced.rst</span></div><div class="subj">Fix typos</div><div class="by">minho42 · Jul 19, 2019</div></div>
+      </aside>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec" id="how"><div class="wrap rv">
+  <h2 class="sh">How it works</h2>
+  <p class="lede">Keep scrolling and the pipeline lights up. Two kinds of search run side by side, get merged, and the best evidence goes to the model.</p>
+  <div class="pipe" id="pipe" role="img" aria-label="Question goes to BM25 and vector search, then rank fusion, then top 6 chunks, then the answer">
+    <div class="node">Question</div><div class="ln"></div>
+    <div class="legs"><div class="node">BM25<small>keywords</small></div><div class="node">Vectors<small>meaning</small></div></div>
+    <div class="ln"></div><div class="node">RRF fusion</div><div class="ln"></div>
+    <div class="node">Top 6<small>chunks</small></div><div class="ln"></div>
+    <div class="node">Answer<small>with commit SHAs</small></div>
+  </div>
+  <div class="g3">
+    <div class="card"><span class="k">1</span><b>Search</b><p>Matches your question by keywords and by meaning across commit summaries and per-file diffs.</p></div>
+    <div class="card"><span class="k">2</span><b>Rank</b><p>Merges both result lists so chunks that both methods like rise to the top.</p></div>
+    <div class="card"><span class="k">3</span><b>Answer</b><p>Writes a plain-English answer that cites commits, or admits the evidence isn't enough.</p></div>
+  </div>
+</div></section>
+
+<section class="sec alt" id="merge"><div class="wrap rv">
+  <div class="mhead">
+    <div><h2 class="sh">Watch two searches become one</h2>
+    <p class="lede">Each search ranks chunks its own way. Reciprocal rank fusion adds up 1 / (60 + rank) from both lists, so a chunk both like beats a chunk only one likes. These lists are an illustrative example.</p></div>
+    <button type="button" class="ghostbtn" id="replay-m">Replay</button>
+  </div>
+  <div class="mgrid" id="mgrid">
+    <div class="mcol"><h3>Keyword search (BM25)</h3><ol id="m-bm"></ol></div>
+    <div class="mcol"><h3>Meaning search (vectors)</h3><ol id="m-vec"></ol></div>
+    <div class="mcol fused"><h3>Fused ranking</h3><ol id="m-rrf"></ol></div>
+  </div>
+</div></section>
+
+<div class="band" data-dir="-1" aria-hidden="true"><div class="track"></div></div>
+
+<section class="sec" id="why" style="border-top:0"><div class="wrap rv">
+  <h2 class="sh">Why it isn't another "chat with your PDF"</h2>
+  <p class="lede">Diffs are semi-structured, code names get mangled by naive chunking, and "why" needs history, not just similar text.</p>
+  <div class="cmp" id="cmp">
+    <div class="ch" data-st>A typical RAG project</div><div class="ch hot" data-st>Strata</div>
+    <div class="cl" data-st>Chunks PDFs</div><div class="cr" data-st>Chunks unified diffs, splitting on @@ hunk boundaries</div>
+    <div class="cl" data-st>Text is prose</div><div class="cr" data-st>Text is code, so max_retries is split into max and retries</div>
+    <div class="cl" data-st>One retrieval signal</div><div class="cr" data-st>BM25 and vectors, merged with reciprocal rank fusion</div>
+    <div class="cl" data-st>"It works"</div><div class="cr" data-st>recall@5 0.726 and MRR 0.545 on 73 questions</div>
+    <div class="cl" data-st>Answers confidently</div><div class="cr" data-st>Cites commit SHAs, and refuses when the evidence is thin</div>
+    <div class="cl" data-st>One document</div><div class="cr" data-st>1,000 commits and 4,422 chunks of real history</div>
+  </div>
+  <div class="who">
+    <span data-st>Engineers onboarding to an unfamiliar codebase</span>
+    <span data-st>Tech leads before a refactor</span>
+    <span data-st>Maintainers of legacy code whose authors have left</span>
+  </div>
+</div></section>
+
+<section class="sec alt" id="examples"><div class="wrap rv">
+  <h2 class="sh">Questions worth digging into</h2>
+  <p class="lede">Click a card to run it against the real index.</p>
+  <div class="g3">
+    <button type="button" class="card ex" data-q="Why was retry behaviour changed?"><span class="qq">Why was retry behaviour changed?</span><span class="aa">A short answer naming the change and why it was made, then the commits that show it.</span><span class="ft">Cites commits · Run this</span></button>
+    <button type="button" class="card ex" data-q="When was redirect self-reference fixed?"><span class="qq">When was redirect self-reference fixed?</span><span class="aa">A date and a commit for the fix, plus the test that stops it coming back.</span><span class="ft">Cites commits · Run this</span></button>
+    <button type="button" class="card ex" data-q="How was malformed Content-Type parsing corrected?"><span class="qq">How was malformed Content-Type parsing corrected?</span><span class="aa">What the parser did before, what it does now, and which file changed.</span><span class="ft">Cites commits · Run this</span></button>
+  </div>
+  <p class="fine">The card descriptions are illustrative. Real answers come from the index.</p>
+</div></section>
+
+<section class="sec" id="numbers"><div class="wrap rv">
+  <h2 class="sh">How often does it find the right commit?</h2>
+  <p class="lede">Honest numbers, measured on questions an LLM wrote so they don't repeat the commit message.</p>
+  <div class="g4">
+    <div class="big"><b data-count="1000">1,000</b><span>commits indexed</span></div>
+    <div class="big"><b data-count="4422">4,422</b><span>chunks</span></div>
+    <div class="big"><b data-count="256">256</b><span>embedding dimensions</span></div>
+    <div class="big"><b>13.2 MB</b><span>index size, loads in under a second</span></div>
+  </div>
+  <div class="nrow">
+    <div class="ncard"><h3>recall@5</h3><div class="ringbox"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-bg" cx="50" cy="50" r="42"/><circle class="ring-fg" cx="50" cy="50" r="42" style="--v:.726"/></svg><b>0.726</b></div><p>The right commit was in the top 5 for 73% of questions.</p></div>
+    <div class="ncard"><h3>MRR</h3><div class="ringbox"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-bg" cx="50" cy="50" r="42"/><circle class="ring-fg" cx="50" cy="50" r="42" style="--v:.545"/></svg><b>0.545</b></div><p>Mean reciprocal rank: how high the right commit tends to sit.</p></div>
+    <div class="ncard"><h3>73 test questions</h3><div class="dots" role="img" aria-label="53 of 73 questions found the right commit in the top 5" id="dots"></div><p>53 found in the top 5, 20 missed. Version-bump questions score lowest.</p></div>
+  </div>
+</div></section>
+
+<div class="band" data-dir="1" aria-hidden="true"><div class="track"></div></div>
+
+<section class="sec alt" id="limits" style="border-top:0"><div class="wrap rv">
+  <h2 class="sh">Honest limits</h2>
+  <p class="lede">What Strata doesn't do well yet, and what would help.</p>
+  <div class="g3">
+    <div class="card"><span class="k">01</span><b>Version bumps are hard</b><p>"When was setup-python upgraded to 5.6.0?" is ambiguous because the number appears in many commits.</p></div>
+    <div class="card"><span class="k">02</span><b>One repo at a time</b><p>Point STRATA_REPO at another project and re-index. No multi-repo search yet.</p></div>
+    <div class="card"><span class="k">03</span><b>No reranker</b><p>A cross-encoder reranker would likely lift recall@5 noticeably.</p></div>
+    <div class="card"><span class="k">04</span><b>No PR or issue threads</b><p>Only commits and diffs are indexed today, though the client can fetch threads.</p></div>
+    <div class="card"><span class="k">05</span><b>Static embeddings</b><p>Fast and free, but weaker than a transformer encoder.</p></div>
+    <div class="card"><span class="k">06</span><b>Terse commit messages</b><p>A commit that just says "fix" gives the model less to explain, so the diff has to carry it.</p></div>
+  </div>
+</div></section>
+
+<section class="sec" id="stack"><div class="wrap rv">
+  <h2 class="sh">Tools in the toolbox</h2>
+  <p class="lede">Free tools only. No GPU.</p>
+  <div class="g3">
+    <div class="card"><b>FastAPI</b><p>Serves this page and the /api/ask endpoint.</p></div>
+    <div class="card"><b>BM25</b><p>Keyword search that splits names like max_retries into max and retries.</p></div>
+    <div class="card"><b>Static embeddings</b><p>potion-base-8M, 256 dimensions. Embeds every chunk in about 5 seconds.</p></div>
+    <div class="card"><b>Reciprocal rank fusion</b><p>Combines the keyword and meaning rankings into one list.</p></div>
+    <div class="card"><b>Groq</b><p>Writes the answer using only the retrieved evidence.</p></div>
+    <div class="card"><b>GitHub REST API</b><p>Pulls the last 1,000 commits and their full patches.</p></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap"><span>Strata. A portfolio project. No fossils were harmed. <a href="#" id="replay">Replay intro</a></span><span>Evaluated on 73 frozen code questions. Version-bump questions score lowest.</span></div></footer>
+<a id="totop" href="#top" aria-label="Back to top">↑</a>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var root=document.documentElement,fx=root.classList.contains("fx");
+  var reduce=!fx;
+
+  /* ---------- intro: spiral -> fossils -> curtain ---------- */
+  var intro=$("intro"),ended=false,rafC=0,tms=[];
+  function endIntro(){
+    if(ended)return;ended=true;
+    try{cancelAnimationFrame(rafC);tms.forEach(clearTimeout)}catch(e){}
+    try{sessionStorage.setItem("strata-intro","1")}catch(e){}
+    root.classList.remove("intro-hold");
+    try{intro.classList.add("out")}catch(e){}
+    setTimeout(function(){root.classList.remove("intro-run");try{window.scrollTo(0,0)}catch(e){}},1000);
+  }
+  if(root.classList.contains("intro-run")){
+    tms.push(setTimeout(endIntro,5300));
+    try{
+      var cnt=$("icnt"),t0=performance.now();
+      (function tick(n){
+        var p=Math.min(Math.max((n-t0-400)/2000,0),1),v=Math.round(1000*(1-Math.pow(1-p,3)));
+        cnt.textContent=v.toLocaleString()+" commits uncovered";
+        if(n-t0<2700)rafC=requestAnimationFrame(tick);
+      })(t0);
+      tms.push(setTimeout(function(){intro.classList.add("p2")},2700));
+      $("skip").onclick=endIntro;
+      document.addEventListener("keydown",function(e){if(e.key==="Escape")endIntro()});
+      $("skip").focus();
+    }catch(err){endIntro()}
+  }
+  $("replay").onclick=function(e){e.preventDefault();try{sessionStorage.removeItem("strata-intro")}catch(_){}location.reload()};
+
+  /* ---------- helpers ---------- */
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function safeUrl(u){return /^https:\/\//i.test(u||"")?u:"#"}
+  function fmtDate(d){var t=new Date(d);return isNaN(t)?"":t.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"})}
+
+  /* ---------- ask flow ---------- */
+  var form=$("f"),q=$("q"),btn=$("btn"),hint=$("hint"),out=$("out");
+  var pending=false,lastQ="",timer=null;
+  function toResults(){$("ask").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})}
+  function setPending(on){
+    pending=on;btn.disabled=on;q.readOnly=on;btn.textContent=on?"Digging…":"Dig";
+    var c=document.querySelectorAll("[data-q]");for(var i=0;i<c.length;i++)c[i].disabled=on;
+  }
+  function renderAnswer(text,sources){
+    function chip(tok){
+      tok=tok.trim().toLowerCase();var i=-1,label=tok;
+      if(/^\d{1,2}$/.test(tok)){i=parseInt(tok,10)-1;if(i<0||i>=sources.length)return null}
+      else if(/^[0-9a-f]{7,40}$/.test(tok)){
+        for(var k=0;k<sources.length;k++){if(String(sources[k].sha).toLowerCase().indexOf(tok)===0){i=k;label=tok.slice(0,8);break}}
+        if(i<0)return null;
+      }else return null;
+      return '<button type="button" class="cite" data-i="'+i+'">'+label+'</button>';
+    }
+    return esc(text).replace(/\[+\s*([^\[\]]{1,200}?)\s*\]+|\b[0-9a-f]{7,40}\b/gi,function(m,inner){
+      if(inner!==undefined){
+        var toks=inner.split(/[,;\s]+/).filter(Boolean),parts=[];
+        if(!toks.length)return m;
+        for(var i=0;i<toks.length;i++){var c=chip(toks[i]);if(!c)return m;parts.push(c)}
+        return parts.join(" ");
+      }
+      return chip(m)||m;
+    });
+  }
+  function isRefusal(t){return /insufficient|not enough (evidence|information)|cannot be determined|can't be determined|no evidence|not supported by/i.test(t)}
+  var msgs=["Brushing dust off the commits…","Matching keywords…","Matching meaning…","Merging the finds…","Writing it up…","Still digging. The first question loads the index, which can take a few seconds."];
+  function showLoading(){
+    out.innerHTML='<div class="load"><p id="lp">'+msgs[0]+'</p><div class="lay"><i></i><i></i><i></i><i></i><i></i></div></div>';
+    toResults();
+    var step=0;clearInterval(timer);
+    function tick(){
+      var lay=out.querySelectorAll(".lay i"),lp=$("lp");if(!lp)return;
+      for(var i=0;i<lay.length;i++)if(i<=step)lay[i].classList.add("on");
+      lp.textContent=msgs[Math.min(step,msgs.length-1)];
+      if(step<msgs.length-1)step++;else clearInterval(timer);
+    }
+    setTimeout(tick,60);timer=setInterval(tick,1500);
+  }
+  function showError(msg){
+    clearInterval(timer);
+    out.innerHTML='<div class="err"><p>'+esc(msg)+'</p><button type="button" id="retry">Try again</button></div>';
+    $("retry").onclick=function(){if(lastQ)ask(lastQ)};
+    toResults();
+  }
+  function showResult(data){
+    clearInterval(timer);
+    var src=Array.isArray(data.sources)?data.sources:[];
+    var ans=String(data.answer||""),refuse=isRefusal(ans);
+    var h='<div class="res"><div><div class="meta">'+esc(data.question||lastQ)+'</div>'
+      +'<div class="answer'+(refuse?' refuse':'')+'">'+renderAnswer(ans,src)+'</div>'
+      +'<button type="button" class="askmore" id="askmore">Ask another question</button>'
+      +(refuse?'<div class="note">The evidence may not fully support an answer. The sources beside it are the closest matches.</div>':'')
+      +'</div><aside class="rail" aria-label="Sources"><div class="rh">'+(refuse?'Closest matches':'Sources')+' ('+src.length+')</div>';
+    for(var i=0;i<src.length;i++){
+      var s=src[i];
+      h+='<a class="src" id="src-'+i+'" style="animation-delay:'+(i*70)+'ms" href="'+esc(safeUrl(s.url))+'" target="_blank" rel="noopener noreferrer">'
+        +'<div class="row"><span class="n">'+(i+1)+'</span><span class="sha">'+esc(String(s.sha||"").slice(0,8))+'</span>'
+        +(s.filename?'<span class="file">'+esc(s.filename)+'</span>':'')
+        +(typeof s.score==="number"?'<span class="score">'+s.score.toFixed(4)+'</span>':'')
+        +'</div><div class="subj">'+esc(s.subject)+'</div>'
+        +'<div class="by">'+esc(s.author)+(fmtDate(s.date)?' · '+esc(fmtDate(s.date)):'')+'</div></a>';
+    }
+    out.innerHTML=h+'</aside></div>';
+    var am=$("askmore");
+    if(am)am.onclick=function(){
+      window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});
+      setTimeout(function(){q.focus()},450);
+    };
+    out.setAttribute("tabindex","-1");
+    try{out.focus({preventScroll:true})}catch(e){}
+    toResults();
+  }
+  out.addEventListener("click",function(e){
+    var b=e.target.closest(".cite");if(!b)return;
+    var el=$("src-"+b.getAttribute("data-i"));if(!el)return;
+    el.scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});
+    el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash");
+  });
+  async function ask(question){
+    if(pending)return;
+    lastQ=question;hint.textContent="";q.classList.remove("bad");
+    setPending(true);showLoading();
+    try{
+      var res=await fetch("/api/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:question,k:6,repo:(document.getElementById("repo")||{}).value||undefined})});
+      if(!res.ok){
+        var msg="The server returned an error ("+res.status+").";
+        try{var j=await res.json();if(j&&j.detail)msg=typeof j.detail==="string"?j.detail:JSON.stringify(j.detail)}catch(_){}
+        showError(msg);
+      }else showResult(await res.json());
+    }catch(err){
+      showError("Couldn't reach the server. Check that it is running and your connection is up.");
+    }finally{setPending(false)}
+  }
+  form.addEventListener("submit",function(e){
+    e.preventDefault();var v=q.value.trim();
+    if(!v){hint.textContent="Type a question first.";q.classList.remove("bad");void q.offsetWidth;q.classList.add("bad");q.focus();return}
+    ask(v);
+  });
+  q.addEventListener("input",function(){hint.textContent="";q.classList.remove("bad")});
+  document.addEventListener("click",function(e){
+    var c=e.target.closest("[data-q]");if(!c||pending)return;
+    var v=c.getAttribute("data-q");q.value=v;ask(v);
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="/"&&document.activeElement!==q&&!root.classList.contains("intro-run")){e.preventDefault();q.focus()}
+  });
+  var ph=["Why was retry behaviour changed?","What changed in adapters.py?","When was redirect self-reference fixed?","Why is there a timeout here?"],pi=0;
+  setInterval(function(){if(document.activeElement!==q&&!q.value){pi=(pi+1)%ph.length;q.placeholder=ph[pi]}},3500);
+    var rs=document.getElementById("repo");
+  if(rs)fetch("/api/repos").then(function(r){return r.json()}).then(function(d){
+    var l=(d&&d.repos)||[];
+    rs.innerHTML=l.length?l.map(function(x){return '<option value="'+esc(x.repo)+'">'+esc(x.repo)+" · "+x.commits+"</option>"}).join(""):"<option>no repos indexed</option>";
+  }).catch(function(){rs.innerHTML="<option>default</option>"});
+
+  /* ---------- static content built from data (shown even without motion) ---------- */
+  // core sample: scan line steps through the layers
+  var cbs=[].slice.call(document.querySelectorAll(".cb")),scan=$("scan"),bi=0;
+  function hot(i){
+    cbs.forEach(function(b,j){b.classList.toggle("hot",j===i)});
+    var b=cbs[i];scan.style.top=(b.offsetTop+b.offsetHeight-1)+"px";
+  }
+  hot(0);
+
+  // merge demo: reciprocal rank fusion computed from two example rankings
+  var L={a:["a1b2c3d","tests/test_requests.py"],b:["5f576ad","docs/user/advanced.rst"],c:["e5f6a7b","requests/models.py"],d:["c0ffee1","requests/adapters.py"],e:["9d8c7b6","requests/sessions.py"],f:["3a4b5c6","HISTORY.md"]};
+  var A=["b","a","d","f","c"],B=["a","c","e","b","d"],sc={};
+  [A,B].forEach(function(list){list.forEach(function(id,i){sc[id]=(sc[id]||0)+1/(61+i)})});
+  var fused=Object.keys(sc).sort(function(x,y){return sc[y]-sc[x]}).slice(0,5);
+  function li(id,i,badges,score){
+    return '<li class="mi" style="--i:'+i+'"><span class="rk">'+(i+1)+'</span><span class="sha">'+L[id][0]+'</span><span class="file">'+L[id][1]+'</span>'
+      +(badges?badges:'')+(score?'<span class="sc">'+score+'</span>':'')+'</li>';
+  }
+  $("m-bm").innerHTML=A.map(function(id,i){return li(id,i)}).join("");
+  $("m-vec").innerHTML=B.map(function(id,i){return li(id,i)}).join("");
+  $("m-rrf").innerHTML=fused.map(function(id,i){
+    var bm=A.indexOf(id),ve=B.indexOf(id),bd="";
+    if(bm>=0)bd+='<span class="bd">BM25 #'+(bm+1)+'</span>';
+    if(ve>=0)bd+='<span class="bd">Vec #'+(ve+1)+'</span>';
+    return li(id,i,bd,sc[id].toFixed(4));
+  }).join("");
+  var mg=$("mgrid");
+  function playMerge(){
+    mg.classList.remove("go");void mg.offsetWidth;
+    setTimeout(function(){mg.classList.add("go")},60);
+  }
+  $("replay-m").onclick=playMerge;
+
+  // test-question dots: 53 hits of 73
+  var dh="";for(var d=0;d<73;d++)dh+='<span class="dt'+(d<53?' h':'')+'" style="--i:'+(d%20)+'"></span>';
+  $("dots").innerHTML=dh;
+
+  // staggered children
+  document.querySelectorAll(".rv .card").forEach(function(c){
+    var sibs=[].slice.call(c.parentNode.children).filter(function(n){return n.classList.contains("card")});
+    c.style.setProperty("--i",sibs.indexOf(c));
+  });
+  [].slice.call(document.querySelectorAll(".cmp>[data-st]")).forEach(function(el,i){el.style.setProperty("--i",Math.floor(i/2))});
+  [].slice.call(document.querySelectorAll(".who [data-st]")).forEach(function(el,i){el.style.setProperty("--i",i+7)});
+
+  /* ---------- scroll world ---------- */
+  var pipeKids=[].slice.call($("pipe").children);
+  function litAll(){pipeKids.forEach(function(k){k.classList.add("lit")})}
+  function count(el){
+    var t=+el.getAttribute("data-count"),suf=el.getAttribute("data-suf")||"",s=performance.now();
+    (function f(n){var p=Math.min((n-s)/1400,1),e=1-Math.pow(1-p,3);
+      el.textContent=Math.round(t*e).toLocaleString()+suf;if(p<1)requestAnimationFrame(f)})(s);
+  }
+  if(reduce||!("IntersectionObserver" in window)){
+    litAll();root.classList.remove("fx");
+    return;
+  }
+
+  // scan line keeps stepping down the core sample
+  setInterval(function(){bi=(bi+1)%cbs.length;hot(bi)},1700);
+  addEventListener("resize",function(){hot(bi)});
+
+  // cursor spotlight on cards (one rect read per frame)
+  var spotEl=null,spotX=0,spotY=0,spotRaf=0;
+  document.addEventListener("mousemove",function(e){
+    var c=e.target.closest&&e.target.closest(".card");if(!c)return;
+    spotEl=c;spotX=e.clientX;spotY=e.clientY;
+    if(spotRaf)return;
+    spotRaf=requestAnimationFrame(function(){
+      spotRaf=0;var r=spotEl.getBoundingClientRect();
+      spotEl.style.setProperty("--cx",(spotX-r.left)+"px");spotEl.style.setProperty("--cy",(spotY-r.top)+"px");
+    });
+  },{passive:true});
+
+  var words=["a1b2c3d","@@ -12,4 +12,6 @@","requests/adapters.py","5f576ad2","max_retries","e5f6a7b8","DEFAULT_PORTS","sessions.py","c0ffee12","resolve_redirects","models.py","+    timeout=timeout,","git blame","HTTPAdapter"];
+  var drift=$("drift"),dspans=[];
+  words.forEach(function(w,i){
+    var s=document.createElement("span");s.textContent=w;
+    s.style.left=((i*37)%90+3)+"%";s.dataset.sp=(0.05+(i%4)*0.07).toFixed(2);s.dataset.t=i/words.length;
+    drift.appendChild(s);dspans.push(s);
+  });
+
+  var bandWords=["a1b2c3d","tests/test_requests.py","5f576ad2","requests/adapters.py","e5f6a7b8","docs/user/advanced.rst","c0ffee12","requests/sessions.py","9d8c7b6a","requests/models.py"];
+  var bands=[].slice.call(document.querySelectorAll(".band")).map(function(b){
+    var tr=b.querySelector(".track"),h="";
+    for(var r=0;r<4;r++)bandWords.forEach(function(w){h+="<span>"+w+"</span>"});
+    tr.innerHTML=h;return {el:b,tr:tr,dir:+b.dataset.dir,half:0};
+  });
+  function measure(){bands.forEach(function(b){b.half=b.tr.scrollWidth/2})}
+  measure();addEventListener("resize",measure);addEventListener("load",measure);
+
+  var pars=[].slice.call(document.querySelectorAll("[data-par]")),sp=$("sp"),totop=$("totop"),ticking=false;
+  var navLinks=[].slice.call(document.querySelectorAll("nav a")),
+      navSecs=navLinks.map(function(a){return $(a.getAttribute("href").slice(1))});
+  function frame(){
+    ticking=false;
+    var y=scrollY,H=innerHeight+160,max=document.documentElement.scrollHeight-innerHeight;
+    sp.style.transform="scaleX("+(max>0?Math.min(y/max,1):0)+")";
+    dspans.forEach(function(s){
+      var py=(((+s.dataset.t*H-y*+s.dataset.sp)%H)+H)%H-80;
+      s.style.transform="translate3d(0,"+py+"px,0)";
+    });
+    bands.forEach(function(b){
+      var off=(y*0.45)%(b.half||1);
+      b.tr.style.transform="translate3d("+(b.dir>0?-off:off-b.half)+"px,0,0)";
+    });
+    pars.forEach(function(p){p.style.transform="translate3d(0,"+Math.min(y*0.1,90)+"px,0)"});
+    var r=$("pipe").getBoundingClientRect();
+    var p=(innerHeight*0.85-r.top)/(r.height+innerHeight*0.25);
+    pipeKids.forEach(function(k,i){k.classList.toggle("lit",p*(pipeKids.length+1)>i+0.5)});
+    var cur=-1;
+    navSecs.forEach(function(s,i){if(s&&s.getBoundingClientRect().top<=140)cur=i});
+    navLinks.forEach(function(a,i){a.classList.toggle("on",i===cur)});
+    totop.classList.toggle("show",y>900);
+  }
+  function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(frame)}}
+  addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll);frame();
+
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(en){
+      if(!en.isIntersecting)return;
+      var t=en.target;t.classList.add("in");
+      t.querySelectorAll("[data-count]").forEach(count);
+      if(t.querySelector("#mgrid"))playMerge();
+      io.unobserve(t);
+    });
+  },{threshold:.15});
+  document.querySelectorAll(".rv").forEach(function(el){io.observe(el)});
+
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# secrets — never commit
+.env
+
+# python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# generated corpus & index (rebuild with the scripts)
+data/*/commits.jsonl
+data/*/diffs.jsonl
+data/*/index.pkl
+
+# editors / OS
+.vscode/
+.DS_Store

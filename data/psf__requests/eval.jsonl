@@ -1,0 +1,73 @@
+{"sha": "01353d3b4afe3afa838f8f5c08e5f30a5b50cb05", "question": "How do I change the urllib3 version detection to treat version\u202f1 as the old behavior?"}
+{"sha": "02eb5a2cd34d36548ebb08528c73ca66c2a398d9", "question": "What warnings does Requests provide about using `verify=False`?"}
+{"sha": "0790ea4250bce844734f625a1a8b37d5581fd8cd", "question": "What new status code aliases were added for HTTP 102, 413, 414, and 422?"}
+{"sha": "0becdca7e3dceb03036b64829b8d9ebcf0cda5dd", "question": "How was the deprecation warning for non\u2011string passwords changed in Requests?"}
+{"sha": "0d5347e6281c85059be176fe650b0aa7128f1dcb", "question": "Why does resolve_proxies now compute should_bypass_proxies only inside the trust_env condition?"}
+{"sha": "10968357a19a146332c8dfd8e6d17006d746e580", "question": "What change was made to raise an InvalidHeader error when multiple conflicting Content\u2011Length headers are received?"}
+{"sha": "145b5399486b56e00250204f033441f3fdf2f3c9", "question": "How do I restore custom SSLContext support in HTTPAdapter subclasses?"}
+{"sha": "15849947ec4b8b7c3c136a47e950499edfd36921", "question": "How was the docstring typo about NO_PROXY corrected in the requests utils module?"}
+{"sha": "15e1f17bb6f3f978787dd23da0268388148bc3d5", "question": "How do I delete the custom pytest test command from the project's setup script?"}
+{"sha": "1604e20fc87ce212cf3a02474a6d7509b640cbbb", "question": "How can I stop proxy_bypass_registry from always returning True due to empty proxy entries?"}
+{"sha": "177f4dd2a497e3db0e9d62ed0958183f4e9609c9", "question": "How was the pytest configuration changed to run doctests for the requests package?"}
+{"sha": "22db55a8896b69e53d0a3cc2764c27b832c81478", "question": "Which typo in the file\u2011upload documentation was corrected in the request function?"}
+{"sha": "26bea1e498d6e234fbc9ce8e07c0389bac73810b", "question": "How can Requests use urllib3\u2019s native chunked transfer support?"}
+{"sha": "2aab9a9a39fdfdfbd37cc8494259cb0ebb36a5e9", "question": "Why did we stop using the compat shim for OrderedDict in the requests library?"}
+{"sha": "2b3436e0e7831676044b57f6f2cc9eb7c188293e", "question": "How can I prevent resolve_redirects from being called when redirects are disabled in a session?"}
+{"sha": "2d2447e210cf0b9e8c7484bfc6f158de9b24c171", "question": "How does super_len now handle errors from files extracted with tarfile?"}
+{"sha": "2d30aeb7c6d7180b67e2bb01962f3383739a1c62", "question": "How can I test that a malformed chunked response raises a ChunkedEncodingError?"}
+{"sha": "2ecdb685619340735fa85d253c4779029957246f", "question": "In which file was the reference to \u201ccookielib\u201d updated to \u201chttp.cookiejar\u201d?"}
+{"sha": "2ed84f55b22f19a1e1e8eea2e50963dce62052d3", "question": "What library does requests now use for charset detection on Python\u202f3?"}
+{"sha": "2f70990cd3fabf7b05cb9a69b3dab1a43bbf0096", "question": "How can I specify a custom netrc file location for authentication in Requests?"}
+{"sha": "320a10d142a7cbe224f0dcb1732484fff08cdd8e", "question": "How was the project\u2019s Pipfile removed and replaced with a requirements file?"}
+{"sha": "3331e2aecdbf575dd60abef4df79c52d78610a83", "question": "Why does Requests drop the Authorization header on redirects to a different scheme or port?"}
+{"sha": "34a64bc65ee12dbe8d6cfd15e33e9ee632942dd2", "question": "How was the Apache license string corrected in the package's version information?"}
+{"sha": "39b3dcf7d937570f8a5ecda57ac0aae7eeea3aba", "question": "How should the example for accessing HTTP status codes be formatted in the requests documentation?"}
+{"sha": "3a831be413f956195a7fa6933ddb42f30dd6e4bb", "question": "Where are the GitHub issue templates for bug reports and help requests added?"}
+{"sha": "3f07f990ac74f1e1691ba17ef8c14007f05846ab", "question": "What typo was corrected in the documentation for the verify parameter\u2019s certificate directory?"}
+{"sha": "3fd309a5c14e4cfbd96bea6c8e71b4958fe090bb", "question": "How does `super_len` calculate length for string arguments?"}
+{"sha": "4246792b818ce804fb1bb98877c8ec7e8f71b2ca", "question": "How was the wording for missing URL components corrected in the code?"}
+{"sha": "428f7a275914f60a8f1e76a7d69516d617433d30", "question": "Why was the comment for the raw response attribute updated to use a colon prefix?"}
+{"sha": "4b66260cb7c88a41a971d2458d75efd556f2e00e", "question": "Is there a helper method to configure HTTP and HTTPS proxies on a Session object?"}
+{"sha": "4e383642a9ebb82a67eaeed199d0fbbb31991e3c", "question": "How does Requests adjust string encoding when using urllib3 version\u202f2?"}
+{"sha": "516f84f490ccd352672847c6a3d23c67a13b3f98", "question": "How was the supported chardet version range modified in the project?"}
+{"sha": "52473da631060ff786cc5dc20d9f35297c5ca16c", "question": "How do I list test requirements on separate lines in the project's setup configuration?"}
+{"sha": "5351469472eccee7ed1a6cae53341446c520d807", "question": "Can the library automatically decode Brotli-compressed HTTP responses?"}
+{"sha": "53a0562331c4a825036a347e77984d68b310fcf3", "question": "How was the license string modified to meet SPDX standards?"}
+{"sha": "561e4b6889f53584c39a67f8794c53a414f68481", "question": "How was type checking added to the Requests project?"}
+{"sha": "60389df6d69ce833164696dcf36cbb43336d3426", "question": "Why does Requests remove extra leading slashes from a request URL?"}
+{"sha": "6cfbe1aedd56f8c2f9ff8b968efe65b22669795b", "question": "Which release fixed Authorization header stripping on redirects to default ports?"}
+{"sha": "6f205ff422bccd5e4c4fc0b64c5f3e7df5181db6", "question": "Why does requests need to check for a \u201cread\u201d attribute on file\u2011like objects?"}
+{"sha": "71a05cf28985da6bb56ee27b91d7cd005ce8da9d", "question": "How can we avoid computing the data length for non\u2011stream HTTP requests?"}
+{"sha": "7f694b79e114c06fac5ec06019cada5a61e5570f", "question": "Can header names and values be subclasses of\u202fstr\u202for\u202fbytes\u202fwhen using\u202frequests?"}
+{"sha": "8023a01dba6f7d6c2ae0336c59a368929ef26ac3", "question": "How can I make file:// URLs bypass proxies in should_bypass_proxies?"}
+{"sha": "8112fcc7beb15e1cdc66180c10a3290174866828", "question": "When were the pre\u2011commit hook versions upgraded to newer releases?"}
+{"sha": "84d10f0be83e8f6aeca8a05230c52216431c4d0b", "question": "How do I change Request.headers to use an immutable mapping type?"}
+{"sha": "857e9b7ac20c3accf4cc328f594aecb8b6a644a6", "question": "How does Requests decide whether to remove the Authorization header when following redirects?"}
+{"sha": "8761e9736f7d5508a5547cdf3adecbe0b7306278", "question": "What change was made to the idna version constraint in the project's dependencies?"}
+{"sha": "8b773a4fed7fa58be984d55511f8e9247cfa4202", "question": "Why was the 'Accept' header removed from the example response in the requests documentation?"}
+{"sha": "8dd3b26bf59808de24fd654699f592abf6de581e", "question": "How are empty entries in Windows ProxyOverride registry values filtered before proxy bypass checks?"}
+{"sha": "8f6cda9969f4a98c45ea2922f6bcbefc02256202", "question": "Do we have tests checking hasattr and getattr behavior on LookupDict?"}
+{"sha": "9cae7be94f0aa35a26b42e1a34e26f874cd754da", "question": "Is it allowed to manually instantiate a\u202fPreparedRequest object?"}
+{"sha": "9cdf29410778f31b88c48385c4a0fdf96fa10bd1", "question": "When were the GitHub links changed to the psf organization in the documentation?"}
+{"sha": "a4f9a5999bdb9bf2d6e7c8aa973b28cacb17134f", "question": "How does Requests now correctly handle\u202fno_proxy entries to respect domain boundaries?"}
+{"sha": "ad761abcdd2f1b5e4fcba549676b2ea52bd325cd", "question": "How does requests expose the chardet package under requests.packages?"}
+{"sha": "b2a1d33f571518ca9a6148e7da787cc5827f897a", "question": "How was the maximum supported chardet version updated?"}
+{"sha": "bbdbcc8f0553f112ff68b0950b4128bd8af000fc", "question": "How does Requests now handle urllib3 LocationValueError when parsing redirect URLs?"}
+{"sha": "bda7f0171f8bba17989d3a2c28dfa9a9261b1b65", "question": "What does the error message suggest when a URL lacks a scheme?"}
+{"sha": "c0813a2d910ea6b4f8438b91d315b8d181302356", "question": "How does Requests choose a connection pool based on TLS verification settings?"}
+{"sha": "ca6f9af5dba09591007b15a7368bc0f006b7cc50", "question": "Why were periods added to the exception docstrings in the requests library?"}
+{"sha": "cb233a101d6333cf1895e3f46bde11874fcaba07", "question": "How to fix ResourceWarnings caused by unclosed file handles in request tests?"}
+{"sha": "cc23d1c6445d61c1e6905cae4861d6e3c3244274", "question": "How do I update the project to be compatible with pytest version\u202f8?"}
+{"sha": "d09659997cd1e3eca49a07c59ece5557071c0ab9", "question": "How are URLs beginning with \u201c*\u201d or \u201c.\u201d now treated as invalid?"}
+{"sha": "d7490c9d2dc967f68c6ca38b73aa099bc888a04e", "question": "How was the aliasing of the chardet module in requests.packages corrected?"}
+{"sha": "d88240ba449f1c92006102adc475543d5e649ffa", "question": "How was the deprecation warning for non\u2011string passwords changed to show its type?"}
+{"sha": "d889b98eaee2c8dc46357bcc8788a73aaacd84dd", "question": "How was the deprecation warning for non\u2011string passwords modified in Requests?"}
+{"sha": "dfe46c1b7f55c9377caecba2119be14d3cce74e5", "question": "Can dict_from_cookiejar be rewritten using a dict comprehension instead of a for\u2011loop?"}
+{"sha": "e331a288f369973f5de0ec8901c94cae4fa87286", "question": "Why was the call to extract the zipped CA bundle path eliminated?"}
+{"sha": "e77dd8de6e3b8df024550c02cd041823c4243043", "question": "How can I defer importing trustme in the nosan_server fixture to allow skipping the test?"}
+{"sha": "eaab47f033cae3bd443abb6707dfc30ae3482c36", "question": "How does Requests handle stripping authentication when URLs differ only by their default ports?"}
+{"sha": "f507a3ef12ce6e100f68741f68d39bcaf8a70c7a", "question": "How do we test that utf-8-sig encoding is normalized to plain utf-8?"}
+{"sha": "fd13816d015c4c90ee65297fa996caea6a094ed1", "question": "How was the removal of UTF-8 BOM from response text undone?"}
+{"sha": "fd628095d7b9ddbf3e987d8a4bf0e6062768916f", "question": "How can I preserve leading slashes in a request\u2019s path_url when using Requests\u2019 HTTPAdapter?"}
+{"sha": "fd926e74c3879776bcba42ac6f204302417aa1e8", "question": "How was the example text for POST requests updated in the requests module documentation?"}
+{"sha": "ff0c325014f817095de35013d385e137b111d6e8", "question": "When were the HTTP URLs in the documentation and license changed to HTTPS?"}
