@@ -1,0 +1,23 @@
+{
+  "name": "strata",
+  "displayName": "Strata — Code Archaeology",
+  "description": "Highlight code, right-click, ask Strata why it exists",
+  "version": "0.0.1",
+  "publisher": "lavanyakarna",
+  "engines": { "vscode": "^1.80.0" },
+  "main": "./extension.js",
+  "activationEvents": ["onCommand:strata.explain"],
+  "contributes": {
+    "commands": [
+      {
+        "command": "strata.explain",
+        "title": "Strata: Explain this code"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        { "command": "strata.explain", "group": "strata" }
+      ]
+    }
+  }
+}

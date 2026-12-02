@@ -1,4 +1,9 @@
 """Strata API. Serves the UI and answers questions against indexed repos."""
+import json
+import os
+import re
+import subprocess
+import sys
 from pathlib import Path
 from typing import Optional
 
@@ -86,9 +91,145 @@ def repos():
     return {"repos": list_repos()}
 
 
+class AddRepoRequest(BaseModel):
+    repo: str
+    max_commits: int = 100
+
+
+@app.post("/api/add_repo")
+def add_repo(req: AddRepoRequest):
+    repo = req.repo.strip().rstrip("/").removesuffix(".git")
+    for prefix in (
+        "https://github.com/",
+        "http://github.com/",
+        "github.com/",
+        "git@github.com:",
+    ):
+        if repo.startswith(prefix):
+            repo = repo.removeprefix(prefix)
+
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
+        raise HTTPException(400, "That doesn't look like a GitHub repo. Use owner/name.")
+    if repo == _settings.repo:
+        raise HTTPException(
+            400,
+            "psf/requests is protected - re-indexing it would overwrite the frozen eval.",
+        )
+    if (_repo_dir(repo) / "index.pkl").exists():
+        return {"status": "exists", "repo": repo}
+
+    env = dict(os.environ)
+    env["STRATA_REPO"] = repo
+    env["STRATA_MAX_COMMITS"] = str(max(1, min(req.max_commits, 1000)))
+
+    for mod in ("scripts.fetch_commits", "scripts.fetch_diffs", "scripts.build_index"):
+        proc = subprocess.run(
+            [sys.executable, "-m", mod],
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=1800,
+        )
+        if proc.returncode != 0:
+            tail = (proc.stderr or proc.stdout or "")[-600:]
+            raise HTTPException(500, "{} failed:\n{}".format(mod, tail))
+
+    commits = 0
+    cfile = _repo_dir(repo) / "commits.jsonl"
+    if cfile.exists():
+        with cfile.open(encoding="utf-8") as f:
+            commits = sum(1 for line in f if line.strip())
+    return {"status": "ok", "repo": repo, "commits": commits}
+
+
+_INTENT_RE = re.compile(
+    r"summari[sz]e|"
+    r"list\s+(?:the\s+)?(?:all\s+|last\s+|recent\s+|latest\s+)*commits|"
+    r"(?:last|recent|latest)\s+\d+\s+commits|"
+    r"how\s+many\s+commits|"
+    r"what\s+changed\s+(?:recently|lately)|"
+    r"commit\s+history|"
+    r"overview\s+of\s+(?:the\s+)?(?:repo|history|commits)|"
+    r"recent\s+activity|top\s+authors?|most\s+commits",
+    re.I,
+)
+
+
+def _read_commits(repo: str) -> list[dict]:
+    path = _repo_dir(repo) / "commits.jsonl"
+    if not path.exists():
+        return []
+    out = []
+    with path.open(encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line:
+                out.append(json.loads(line))
+    return out
+
+
+def _summarize(req: AskRequest, repo: str, commits: list[dict]) -> AskResponse:
+    total = len(commits)
+    m = re.search(r"\b(\d{1,4})\b", req.question)
+    asked = int(m.group(1)) if m else None
+    want = min(asked if asked is not None else 25, total, 100)
+    recent = commits[:want]
+
+    if asked is not None and asked < total:
+        text = (
+            f"You asked for {asked} commits, but this repo has {total} in total. "
+            f"Want a summary of all {total} instead?\n\n"
+            f'Ask "summarise all {total}" for the full history.'
+        )
+    else:
+        lines = []
+        for i, c in enumerate(recent, 1):
+            who = c.get("author_login") or c.get("author_name") or "unknown"
+            when = (c.get("authored_at") or "")[:10]
+            msg_lines = (c.get("message") or "").strip().splitlines()
+            subject = msg_lines[0] if msg_lines else ""
+            body = " ".join(msg_lines[1:]).strip()[:300]
+            lines.append(f"{i}. {c.get('sha', '')[:8]} | {when} | {who} | {subject}")
+            if body:
+                lines.append(f"   {body}")
+
+        context = (
+            f"Repository: {repo}\n"
+            f"Total commits in repository: {total}\n"
+            f"The user asked: {req.question}\n"
+            f"Commits provided, newest first ({len(recent)} of {total}):\n\n"
+            + "\n".join(lines)
+            + "\n\nInstructions: summarize the provided commits, grouping related work, "
+            "under 180 words. If the total differs from what the user assumed, state the real "
+            "total in your first sentence. Cite commits as [shortsha]."
+        )
+        text = answer(req.question, context)
+
+    sources = [
+        Source(
+            sha=c.get("sha", ""),
+            date=(c.get("authored_at") or "")[:10],
+            author=c.get("author_login") or c.get("author_name") or "unknown",
+            subject=((c.get("message") or "").splitlines() or [""])[0],
+            url=c.get("url") or "",
+            filename=None,
+            score=round(1.0 / (i + 1), 4),
+        )
+        for i, c in enumerate(recent)
+    ]
+    return AskResponse(question=req.question, answer=text, sources=sources, repo=repo)
+
+
 @app.post("/api/ask", response_model=AskResponse)
 def ask(req: AskRequest):
     repo = req.repo or _settings.repo
+
+    commits = _read_commits(repo) if _INTENT_RE.search(req.question) else []
+    if commits:
+        return _summarize(req, repo, commits)
+
     index = get_index(repo)
     hits = index.search(req.question, k=req.k)
     if not hits:

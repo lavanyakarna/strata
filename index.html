@@ -771,5 +771,77 @@ footer a{color:var(--mute)}
 
   })();
 </script>
+<script>
+(function () {
+  var box = document.createElement("div");
+  box.style.cssText = "position:fixed;top:64px;right:14px;z-index:9999;display:flex;gap:6px;background:#1b1712;border:1px solid #3d342a;border-radius:10px;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.45);font-family:inherit;";
+  var input = document.createElement("input");
+  input.placeholder = "github.com/owner/repo";
+  input.style.cssText = "width:230px;background:#120f0c;border:1px solid #3d342a;color:#efe7db;border-radius:7px;padding:8px 10px;font-size:13px;outline:none;";
+  var btn = document.createElement("button");
+  btn.textContent = "Index repo";
+  btn.style.cssText = "background:#f0c060;color:#241c10;border:0;border-radius:7px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;";
+  box.appendChild(input);
+  box.appendChild(btn);
+  document.body.appendChild(box);
+
+  btn.addEventListener("click", function () {
+    var repo = input.value.trim();
+    if (!repo) return;
+    btn.disabled = true;
+    btn.textContent = "Indexing... few mins";
+    input.disabled = true;
+    fetch("/api/add_repo", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ repo: repo, max_commits: 200 })
+    })
+      .then(function (r) {
+        return r.json().then(function (d) { return { ok: r.ok, d: d }; });
+      })
+      .then(function (res) {
+        if (!res.ok) { alert(res.d.detail || "Failed"); return; }
+        alert(res.d.status === "exists"
+          ? "Already indexed: " + res.d.repo
+          : "Done! Indexed " + res.d.commits + " commits of " + res.d.repo);
+        location.reload();
+      })
+      .catch(function (e) { alert("Error: " + e); })
+      .finally(function () {
+        btn.disabled = false;
+        btn.textContent = "Index repo";
+        input.disabled = false;
+      });
+  });
+})();
+</script>
+<script>
+(function () {
+  setInterval(function () {
+    var am = document.getElementById("askmore");
+    if (!am || document.getElementById("yesfollow")) return;
+    var card = am.parentElement;
+    if (!card) return;
+    var m = (card.innerText || "").match(/summarise all (\d+)/i);
+    if (!m) return;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "yesfollow";
+    btn.className = "askmore";
+    btn.textContent = "Yes - summarise all " + m[1];
+    btn.style.cssText = "background:#f0c060;color:#241c10;border:0;font-weight:700;margin-right:8px;";
+    btn.addEventListener("click", function () {
+    var inp = document.getElementById("q");
+      if (!inp) return;
+      inp.value = "summarise all " + m[1];
+      var all = document.querySelectorAll("button");
+      for (var i = 0; i < all.length; i++) {
+        if ((all[i].textContent || "").trim() === "Dig") { all[i].click(); break; }
+      }
+    });
+    card.insertBefore(btn, am);
+  }, 800);
+})();
+</script>
 </body>
 </html>

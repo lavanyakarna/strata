@@ -23,6 +23,20 @@ STOPWORDS = {
     "why", "will", "with", "you", "your",
 }
 
+_RERANKER = None
+
+
+def _get_reranker():
+    """Load the cross-encoder once; returns None if unavailable."""
+    global _RERANKER
+    if _RERANKER is None:
+        try:
+            from sentence_transformers import CrossEncoder
+            _RERANKER = CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2")
+        except Exception:
+            return None
+    return _RERANKER
+
 
 def tokenize(text: str) -> list[str]:
     """Split camelCase/snake_case identifiers and drop English filler words."""
@@ -51,6 +65,7 @@ class HybridIndex:
         self.model_name = model_name
         self.corpus = [tokenize(c.text) for c in chunks]
         self.bm25 = BM25Okapi(self.corpus)
+        self._sha_map: dict[str, list[int]] | None = None
 
         from model2vec import StaticModel
         self.model = StaticModel.from_pretrained(model_name)
@@ -71,9 +86,19 @@ class HybridIndex:
         order = np.argsort(scores)[::-1][:k]
         return [(int(i), float(scores[i])) for i in order]
 
+    def chunks_by_sha(self) -> dict[str, list[int]]:
+        """Commit sha to the indexes of every chunk belonging to it."""
+        if self._sha_map is None:
+            mapping: dict[str, list[int]] = {}
+            for i, c in enumerate(self.chunks):
+                mapping.setdefault(c.sha, []).append(i)
+            self._sha_map = mapping
+        return self._sha_map
+
     def search(self, query: str, k: int = 8, rrf_k: int = 60) -> list[Hit]:
-        bm = self._bm25_top(query, k * 3)
-        vc = self._vec_top(query, k * 3)
+        pool = max(k, 50)
+        bm = self._bm25_top(query, pool)
+        vc = self._vec_top(query, pool)
 
         fused: dict[int, float] = {}
         for rank, (idx, _) in enumerate(bm):
@@ -81,7 +106,27 @@ class HybridIndex:
         for rank, (idx, _) in enumerate(vc):
             fused[idx] = fused.get(idx, 0.0) + 1.0 / (rrf_k + rank + 1)
 
-        best = sorted(fused.items(), key=lambda kv: kv[1], reverse=True)[:k]
+        # one chunk per commit: keep only the best scoring chunk for each sha
+        by_sha: dict[str, tuple[int, float]] = {}
+        for idx, score in sorted(fused.items(), key=lambda kv: kv[1], reverse=True):
+            sha = self.chunks[idx].sha
+            if sha not in by_sha:
+                by_sha[sha] = (idx, score)
+
+        best = list(by_sha.values())
+
+        reranker = _get_reranker()
+        if reranker is not None and best:
+            try:
+                pairs = [(query, self.chunks[idx].text) for idx, _ in best]
+                ce = np.asarray(reranker.predict(pairs), dtype=np.float64)
+                order = np.argsort(ce)[::-1][:k]
+                best = [best[i] for i in order]
+            except Exception:
+                best = best[:k]
+        else:
+            best = best[:k]
+
         bm_ranks = {idx: r for r, (idx, _) in enumerate(bm)}
         vc_ranks = {idx: r for r, (idx, _) in enumerate(vc)}
 
@@ -94,6 +139,21 @@ class HybridIndex:
             )
             for idx, score in best
         ]
+
+    def expand(self, hits: list[Hit], per_commit: int = 3) -> list[Hit]:
+        """Widen each hit to the rest of its commit so the model sees the whole change."""
+        mapping = self.chunks_by_sha()
+        out: list[Hit] = []
+
+        for hit in hits:
+            out.append(hit)
+            others = [i for i in mapping.get(hit.chunk.sha, []) if self.chunks[i].id != hit.chunk.id]
+            others.sort(key=lambda i: (self.chunks[i].kind != "commit", i))
+            for i in others[: max(per_commit - 1, 0)]:
+                out.append(
+                    Hit(chunk=self.chunks[i], score=hit.score, bm25_rank=None, vec_rank=None)
+                )
+        return out
 
     def save(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -117,6 +177,7 @@ class HybridIndex:
         obj.embeddings = state["embeddings"]
         obj.corpus = state["corpus"]
         obj.model_name = state["model_name"]
+        obj._sha_map = None
         obj.bm25 = BM25Okapi(state["corpus"])
         from model2vec import StaticModel
         obj.model = StaticModel.from_pretrained(state["model_name"])
