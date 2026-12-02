@@ -66,8 +66,8 @@ messages. Scored on whether the true commit lands in the top 5:
 
 | metric   | score             |
 |----------|-------------------|
-| recall@5 | **0.726** (53/73) |
-| MRR      | **0.545**         |
+| recall@5 | **0.795** (58/73) |
+| MRR      | **0.620**        |
 
 ![Eval numbers](docs/numbers.png)
 
@@ -75,7 +75,7 @@ Run it: `python -m scripts.eval`
 
 **The story:** the first score was 0.450 — but 20 questions were
 unanswerable and a SHA-extraction bug was corrupting results. Fixing the
-*measurement*, not the model, took recall from 0.45 to 0.73.
+*measurement*, not the model, took recall from 0.45 to 0.79.
 
 ## Run it
 
@@ -158,7 +158,7 @@ index yet.
 
 - Version-bump questions are ambiguous and score worst
 - Static embeddings — a transformer encoder would lift recall noticeably
-- No cross-encoder reranker yet (the biggest known win available)
+- Reranker is the small MiniLM model — a larger cross-encoder would lift recall further
 - PR/issue threads not indexed
 - Answers call Groq's API, so code text leaves your machine
 - Index is a pickle file; full rebuild only

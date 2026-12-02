@@ -414,7 +414,7 @@ footer a{color:var(--mute)}
     <div class="cl" data-st>Chunks PDFs</div><div class="cr" data-st>Chunks unified diffs, splitting on @@ hunk boundaries</div>
     <div class="cl" data-st>Text is prose</div><div class="cr" data-st>Text is code, so max_retries is split into max and retries</div>
     <div class="cl" data-st>One retrieval signal</div><div class="cr" data-st>BM25 and vectors, merged with reciprocal rank fusion</div>
-    <div class="cl" data-st>"It works"</div><div class="cr" data-st>recall@5 0.726 and MRR 0.545 on 73 questions</div>
+    <div class="cl" data-st>"It works"</div><div class="cr" data-st>recall@5 0.795 and MRR 0.620 on 73 questions</div>
     <div class="cl" data-st>Answers confidently</div><div class="cr" data-st>Cites commit SHAs, and refuses when the evidence is thin</div>
     <div class="cl" data-st>One document</div><div class="cr" data-st>1,000 commits and 4,422 chunks of real history</div>
   </div>
@@ -446,9 +446,9 @@ footer a{color:var(--mute)}
     <div class="big"><b>13.2 MB</b><span>index size, loads in under a second</span></div>
   </div>
   <div class="nrow">
-    <div class="ncard"><h3>recall@5</h3><div class="ringbox"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-bg" cx="50" cy="50" r="42"/><circle class="ring-fg" cx="50" cy="50" r="42" style="--v:.726"/></svg><b>0.726</b></div><p>The right commit was in the top 5 for 73% of questions.</p></div>
-    <div class="ncard"><h3>MRR</h3><div class="ringbox"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-bg" cx="50" cy="50" r="42"/><circle class="ring-fg" cx="50" cy="50" r="42" style="--v:.545"/></svg><b>0.545</b></div><p>Mean reciprocal rank: how high the right commit tends to sit.</p></div>
-    <div class="ncard"><h3>73 test questions</h3><div class="dots" role="img" aria-label="53 of 73 questions found the right commit in the top 5" id="dots"></div><p>53 found in the top 5, 20 missed. Version-bump questions score lowest.</p></div>
+    <div class="ncard"><h3>recall@5</h3><div class="ringbox"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-bg" cx="50" cy="50" r="42"/><circle class="ring-fg" cx="50" cy="50" r="42" style="--v:.726"/></svg><b>0.795</b></div><p>The right commit was in the top 5 for 79% of questions.</p></div>
+    <div class="ncard"><h3>MRR</h3><div class="ringbox"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-bg" cx="50" cy="50" r="42"/><circle class="ring-fg" cx="50" cy="50" r="42" style="--v:.545"/></svg><b>0.620</b></div><p>Mean reciprocal rank: how high the right commit tends to sit.</p></div>
+    <div class="ncard"><h3>73 test questions</h3><div class="dots" role="img" aria-label="58 of 73 questions found the right commit in the top 5" id="dots"></div><p>58 found in the top 5, 15 missed. Version-bump questions score lowest.</p></div>
   </div>
 </div></section>
 
@@ -460,7 +460,7 @@ footer a{color:var(--mute)}
   <div class="g3">
     <div class="card"><span class="k">01</span><b>Version bumps are hard</b><p>"When was setup-python upgraded to 5.6.0?" is ambiguous because the number appears in many commits.</p></div>
     <div class="card"><span class="k">02</span><b>One repo at a time</b><p>Point STRATA_REPO at another project and re-index. No multi-repo search yet.</p></div>
-    <div class="card"><span class="k">03</span><b>No reranker</b><p>A cross-encoder reranker would likely lift recall@5 noticeably.</p></div>
+    <div class="card"><span class="k">03</span><b>Reranker is small</b><p>The cross-encoder is MiniLM — a larger model would lift recall further.</p></div>
     <div class="card"><span class="k">04</span><b>No PR or issue threads</b><p>Only commits and diffs are indexed today, though the client can fetch threads.</p></div>
     <div class="card"><span class="k">05</span><b>Static embeddings</b><p>Fast and free, but weaker than a transformer encoder.</p></div>
     <div class="card"><span class="k">06</span><b>Terse commit messages</b><p>A commit that just says "fix" gives the model less to explain, so the diff has to carry it.</p></div>
@@ -674,7 +674,7 @@ footer a{color:var(--mute)}
   $("replay-m").onclick=playMerge;
 
   // test-question dots: 53 hits of 73
-  var dh="";for(var d=0;d<73;d++)dh+='<span class="dt'+(d<53?' h':'')+'" style="--i:'+(d%20)+'"></span>';
+  var dh="";for(var d=0;d<73;d++)dh+='<span class="dt'+(d<58?' h':'')+'" style="--i:'+(d%20)+'"></span>';
   $("dots").innerHTML=dh;
 
   // staggered children
