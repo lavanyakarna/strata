@@ -7,6 +7,8 @@ app_port: 7860
 
 **Ask "why is this code like this?" — get the commit that explains it, with citations.**
 
+**Live demo: https://nascar-kent-sample-lesson.trycloudflare.com**
+
 ![Strata hero](docs/hero.png)
 
 Most RAG demos chat with a PDF. Strata indexes the *history* of a real
