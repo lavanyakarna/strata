@@ -1,3 +1,8 @@
+---
+title: Strata
+sdk: docker
+app_port: 7860
+---
 # Strata — code archaeology RAG
 
 **Ask "why is this code like this?" — get the commit that explains it, with citations.**

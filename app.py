@@ -90,6 +90,30 @@ def home():
 def repos():
     return {"repos": list_repos()}
 
+@app.get("/api/stats")
+def stats(repo: str):
+    commits = _read_commits(repo)
+    if not commits:
+        raise HTTPException(404, "No commits indexed for " + repo)
+    authors = {}
+    dates = []
+    for c in commits:
+        who = c.get("author_login") or c.get("author_name") or "unknown"
+        authors[who] = authors.get(who, 0) + 1
+        d = (c.get("authored_at") or "")[:10]
+        if d:
+            dates.append(d)
+    top_name, top_count = max(authors.items(), key=lambda kv: kv[1])
+    return {
+        "total": len(commits),
+        "authors": len(authors),
+        "top_author": top_name,
+        "top_count": top_count,
+        "first": min(dates) if dates else "",
+        "last": max(dates) if dates else "",
+        "by_day": sorted(dates),
+    }
+
 
 class AddRepoRequest(BaseModel):
     repo: str
@@ -146,13 +170,18 @@ def add_repo(req: AddRepoRequest):
 
 _INTENT_RE = re.compile(
     r"summari[sz]e|"
+    r"how\s+many\b[\s\S]{0,40}?commits|"
+    r"total\s+commits|"
+    r"number\s+of\s+commits|"
+    r"count\s+(?:of\s+)?commits|"
     r"list\s+(?:the\s+)?(?:all\s+|last\s+|recent\s+|latest\s+)*commits|"
     r"(?:last|recent|latest)\s+\d+\s+commits|"
-    r"how\s+many\s+commits|"
     r"what\s+changed\s+(?:recently|lately)|"
+    r"(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{4}|"
     r"commit\s+history|"
     r"overview\s+of\s+(?:the\s+)?(?:repo|history|commits)|"
-    r"recent\s+activity|top\s+authors?|most\s+commits",
+    r"recent\s+activity|top\s+authors?|most\s+commits|"
+    r"commits\s+in\s+(?:this|the)\s+(?:repo|git|link|project)",
     re.I,
 )
 
@@ -174,12 +203,43 @@ def _summarize(req: AskRequest, repo: str, commits: list[dict]) -> AskResponse:
     total = len(commits)
     m = re.search(r"\b(\d{1,4})\b", req.question)
     asked = int(m.group(1)) if m else None
+    is_range = bool(re.search(r"\b(?:last|recent|latest|previous)\b", req.question, re.I))
     want = min(asked if asked is not None else 25, total, 100)
     recent = commits[:want]
 
-    if asked is not None and asked < total:
+    if re.search(r"how\s+many|total\s+commits|number\s+of\s+commits", req.question, re.I) and asked is None:
+        text = f"This repo has {total} commits."
+    elif re.search(r"top\s+(?:\d+\s+)?authors?|most\s+commits|most\s+active|who\s+committed|top\s+contributors?|which\s+author", req.question, re.I):
+        counts = {}
+        for c in commits:
+            who = c.get("author_login") or c.get("author_name") or "unknown"
+            counts[who] = counts.get(who, 0) + 1
+        ranked = sorted(counts.items(), key=lambda kv: kv[1], reverse=True)
+        limit = asked if asked else 10
+        rows = [f"{i}. {name} - {n} commits" for i, (name, n) in enumerate(ranked[:limit], 1)]
+        text = f"Top authors in {repo}:\n" + "\n".join(rows)
+        elif re.search(r"(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{4}", req.question, re.I):
+        m2 = re.search(r"(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{4})", req.question, re.I)
+        months = ["january","february","march","april","may","june","july","august","september","october","november","december"]
+        label = m2.group(1).capitalize() + " " + m2.group(2)
+        ym = m2.group(2) + "-" + "%02d" % (months.index(m2.group(1).lower()) + 1)
+        matched = [c for c in commits if (c.get("authored_at") or "")[:7] == ym]
+        recent = matched[:25]
+        if re.search(r"how\s+many", req.question, re.I):
+            text = f"This repo has {len(matched)} commits in {label}."
+        elif not matched:
+            text = f"No commits in {label}."
+        else:
+            rows = []
+            for i, c in enumerate(recent, 1):
+                who = c.get("author_login") or c.get("author_name") or "unknown"
+                when = (c.get("authored_at") or "")[:10]
+                subject = ((c.get("message") or "").splitlines() or [""])[0]
+                rows.append(f"{i}. {c.get('sha', '')[:8]} | {when} | {who} | {subject}")
+            text = f"{len(matched)} commits in {label} (showing {len(recent)}):\n" + "\n".join(rows)
+    elif asked is not None and not is_range and asked != total:
         text = (
-            f"You asked for {asked} commits, but this repo has {total} in total. "
+            f"You said all {asked} commits, but this repo has {total} in total. "
             f"Want a summary of all {total} instead?\n\n"
             f'Ask "summarise all {total}" for the full history.'
         )
@@ -190,7 +250,7 @@ def _summarize(req: AskRequest, repo: str, commits: list[dict]) -> AskResponse:
             when = (c.get("authored_at") or "")[:10]
             msg_lines = (c.get("message") or "").strip().splitlines()
             subject = msg_lines[0] if msg_lines else ""
-            body = " ".join(msg_lines[1:]).strip()[:300]
+            body = " ".join(msg_lines[1:]).strip()[:150]
             lines.append(f"{i}. {c.get('sha', '')[:8]} | {when} | {who} | {subject}")
             if body:
                 lines.append(f"   {body}")
@@ -202,8 +262,7 @@ def _summarize(req: AskRequest, repo: str, commits: list[dict]) -> AskResponse:
             f"Commits provided, newest first ({len(recent)} of {total}):\n\n"
             + "\n".join(lines)
             + "\n\nInstructions: summarize the provided commits, grouping related work, "
-            "under 180 words. If the total differs from what the user assumed, state the real "
-            "total in your first sentence. Cite commits as [shortsha]."
+            "under 180 words. Cite commits as [shortsha]."
         )
         text = answer(req.question, context)
 

@@ -8,9 +8,10 @@ __pycache__/
 *.pyo
 
 # generated corpus & index (rebuild with the scripts)
-data/*/commits.jsonl
-data/*/diffs.jsonl
-data/*/index.pkl
+# data now ships with the deploy
+#data/*/commits.jsonl
+#data/*/diffs.jsonl
+#data/*/index.pkl
 
 # editors / OS
 .vscode/
