@@ -27,8 +27,11 @@ _RERANKER = None
 
 
 def _get_reranker():
-    """Load the cross-encoder once; returns None if unavailable."""
+    """Load the cross-encoder once; returns None if unavailable or disabled."""
     global _RERANKER
+    import os
+    if os.environ.get("STRATA_RERANK") == "0":
+        return None
     if _RERANKER is None:
         try:
             from sentence_transformers import CrossEncoder
