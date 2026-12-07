@@ -142,8 +142,9 @@ index yet.
 
 ## Design decisions
 
-- **Static embeddings over transformers** — no torch (a ~2 GB install),
-  instant setup, the full corpus embeds in ~5 seconds. Known ceiling on
+- **Static embeddings for retrieval, a small cross-encoder only for re-ranking** —
+  torch ships in solely for the ms-marco re-ranker; retrieval itself is
+  numpy-only and the full corpus embeds in ~5 seconds. Known ceiling on
   recall; a transformer encoder (bge-small / gte-small) is the documented
   upgrade path.
 - **RRF over weighted score blending** — BM25 scores are unbounded,

@@ -657,6 +657,7 @@ footer a{color:var(--mute)}
   if(rs)fetch("/api/repos").then(function(r){return r.json()}).then(function(d){
     var l=(d&&d.repos)||[];
     rs.innerHTML=l.length?l.map(function(x){return '<option value="'+esc(x.repo)+'">'+esc(x.repo)+" · "+x.commits+"</option>"}).join(""):"<option>no repos indexed</option>";
+    if(l.some(function(x){return x.repo==="psf/requests";})){rs.value="psf/requests";rs.dispatchEvent(new Event("change",{bubbles:true}));}
   }).catch(function(){rs.innerHTML="<option>default</option>"});
 
   /* ---------- static content built from data (shown even without motion) ---------- */
