@@ -218,7 +218,7 @@ def _summarize(req: AskRequest, repo: str, commits: list[dict]) -> AskResponse:
         limit = asked if asked else 10
         rows = [f"{i}. {name} - {n} commits" for i, (name, n) in enumerate(ranked[:limit], 1)]
         text = f"Top authors in {repo}:\n" + "\n".join(rows)
-        elif re.search(r"(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{4}", req.question, re.I):
+    elif re.search(r"(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{4}", req.question, re.I):
         m2 = re.search(r"(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{4})", req.question, re.I)
         months = ["january","february","march","april","may","june","july","august","september","october","november","december"]
         label = m2.group(1).capitalize() + " " + m2.group(2)
