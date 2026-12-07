@@ -16,3 +16,5 @@ __pycache__/
 # editors / OS
 .vscode/
 .DS_Store
+# never commit binaries
+cloudflared.exe
