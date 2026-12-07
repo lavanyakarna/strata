@@ -7,7 +7,7 @@ app_port: 7860
 
 **Ask "why is this code like this?" — get the commit that explains it, with citations.**
 
-**Live demo: https://nascar-kent-sample-lesson.trycloudflare.com**
+**Live demo: https://strata-rag.onrender.com**
 
 ![Strata hero](docs/hero.png)
 
